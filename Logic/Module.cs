@@ -10,23 +10,29 @@ namespace Logic
         }
         public AvgScore ComputeAverage(IEnumerable<Exam> exams)
         {
-            AvgScore avg = null;
-            float score = 0;
-            float coefs = 0;
-            foreach (Exam e in exams)
+            var moduleExams = new List<Exam>();
+            foreach (var e in exams)
             {
-                if (e.Module.Name == this.Name)
-                {
-                    score += e.Score * e.Coef;
-                    coefs += e.Coef;
-                }
+                if (e.Module.Equals(this) && !e.IsAbsent)
+                    moduleExams.Add(e);
             }
-            if (coefs != 0)
+
+            if (moduleExams.Count == 0)
+                return null; 
+
+            float total = 0;
+            float totalCoef = 0;
+
+            foreach (var exam in moduleExams)
             {
-                float average = score / coefs;
-                avg = new AvgScore(average, this);
+                total += exam.Score * exam.Coef;
+                totalCoef += exam.Coef;
             }
-            return avg;
+
+            float avg = total / totalCoef;
+
+            return new AvgScore(avg, this);
         }
+
     }
 }
